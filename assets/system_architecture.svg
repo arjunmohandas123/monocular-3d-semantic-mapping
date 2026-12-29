@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="900" viewBox="0 0 1100 900">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs>
+<rect width="1100" height="900" rx="18" fill="#f8fafc"/>
+<text x="550" y="35" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#172b42">MONOCULAR 3D SEMANTIC MAPPING</text>
+<text x="550" y="59" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="400" fill="#172b42">Single RGB camera • Learned perception • Geometric visual odometry</text>
+<rect x="400" y="78" width="300" height="65" rx="9" fill="white" stroke="#64748b" stroke-width="2"/>
+<text x="550.0" y="103" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">RGB camera</text>
+<text x="550.0" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Live image stream</text>
+<path d="M550 143 V160 H195 V180" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 143 V160 H550 V180" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 143 V160 H905 V180" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="45" y="180" width="300" height="78" rx="9" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="195.0" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">YOLO11n</text>
+<text x="195.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Class, bounding box, confidence</text>
+<rect x="400" y="180" width="300" height="78" rx="9" fill="white" stroke="#7c3aed" stroke-width="2"/>
+<text x="550.0" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Depth Anything V2</text>
+<text x="550.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Metric indoor depth prediction</text>
+<rect x="755" y="180" width="300" height="78" rx="9" fill="white" stroke="#0891b2" stroke-width="2"/>
+<text x="905.0" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">ORB feature extraction</text>
+<text x="905.0" y="227" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Hamming matching • Top 50</text>
+<path d="M195 258 V305" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 258 V280 H290 V305" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 258 V280 H810 V305" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M905 258 V305" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="90" y="305" width="400" height="85" rx="9" fill="white" stroke="#2563eb" stroke-width="2"/>
+<text x="290.0" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Object backprojection</text>
+<text x="290.0" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">5 × 5 median depth at box center</text>
+<text x="290.0" y="371" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Approximate camera intrinsics</text>
+<rect x="610" y="305" width="400" height="85" rx="9" fill="white" stroke="#0891b2" stroke-width="2"/>
+<text x="810.0" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">3D–2D correspondences</text>
+<text x="810.0" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Reference-frame depth + current pixels</text>
+<text x="810.0" y="371" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">PnP-RANSAC</text>
+<path d="M810 390 V415" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="610" y="415" width="400" height="85" rx="9" fill="white" stroke="#0891b2" stroke-width="2"/>
+<text x="810.0" y="440" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Pose validation</text>
+<text x="810.0" y="462" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">≥15 inliers and ≥50% inlier ratio</text>
+<text x="810.0" y="481" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Reject: retain previous reference</text>
+<path d="M810 500 V525" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="610" y="525" width="400" height="65" rx="9" fill="white" stroke="#0891b2" stroke-width="2"/>
+<text x="810.0" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Accepted camera pose</text>
+<text x="810.0" y="572" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Inverse transform • Pose accumulation</text>
+<path d="M290 390 V558 H370 V620" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M810 590 V605 H550 V620" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="310" y="620" width="480" height="65" rx="9" fill="white" stroke="#64748b" stroke-width="2"/>
+<text x="550.0" y="645" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Camera-to-world transformation</text>
+<text x="550.0" y="667" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Transform object points using accepted pose</text>
+<path d="M550 685 V700" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="310" y="700" width="480" height="65" rx="9" fill="white" stroke="#16a34a" stroke-width="2"/>
+<text x="550.0" y="725" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Persistent semantic landmark map</text>
+<text x="550.0" y="747" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Class-aware association • 1 m gate • Running mean</text>
+<path d="M550 765 V790 H195 V810" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 765 V790 H550 V810" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 765 V790 H905 V810" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="45" y="810" width="300" height="65" rx="9" fill="white" stroke="#64748b" stroke-width="2"/>
+<text x="195.0" y="835" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">3D visualization</text>
+<text x="195.0" y="857" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Landmarks and camera endpoints</text>
+<rect x="400" y="810" width="300" height="65" rx="9" fill="white" stroke="#64748b" stroke-width="2"/>
+<text x="550.0" y="835" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">JSON exports</text>
+<text x="550.0" y="857" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Landmarks and accepted trajectory</text>
+<rect x="755" y="810" width="300" height="65" rx="9" fill="white" stroke="#64748b" stroke-width="2"/>
+<text x="905.0" y="835" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172b42">Diagnostic log</text>
+<text x="905.0" y="857" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="400" fill="#172b42">Pose and association diagnostics</text>
+</svg>

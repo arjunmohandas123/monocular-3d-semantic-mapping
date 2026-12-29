@@ -33,3 +33,10 @@ outputs/
 .ipynb_checkpoints/
 Thumbs.db
 .DS_Store
+
+# Automatically generated experiment outputs
+/semantic_map.json
+/camera_trajectory.json
+/terminal_log.txt
+/semantic_map.png
+/Figure_*.png

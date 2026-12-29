@@ -1,3 +1,5 @@
+import json
+import matplotlib.pyplot as plt
 from ultralytics import YOLO
 import cv2
 import torch
@@ -47,6 +49,11 @@ camera_pose = np.eye(4)
 min_inliers = 15
 min_inlier_ratio = 0.5
 
+semantic_map=[]
+next_unique_id=0
+association_threshold=1.0
+
+camera_trajectory = [[0.0, 0.0, 0.0]]
 while True:
 
     ret, frame = cap.read()
@@ -235,6 +242,8 @@ while True:
                         # Extract world position
                         camera_position = camera_pose[:3, 3]
 
+                        camera_trajectory.append(camera_position.tolist())
+
                         # Calculate displacement from origin
                         displacement = np.linalg.norm(
                             camera_position
@@ -286,11 +295,13 @@ while True:
             frame,
             device=0,
             conf=0.25,
-            verbose=False
+            verbose=False,iou=0.3
         )
 
         # Create separate image for object visualization
         display_frame = frame.copy()
+
+        used_object_ids = set()
 
         # Extract detected object information
         for result in yolo_results:
@@ -370,6 +381,50 @@ while True:
                     print(f"Object: {class_name}")
                     print(f"Camera Coordinates: {object_camera[:3]}")
                     print(f"World Coordinates: {object_world_position}")
+
+                    if class_name != "person":
+                        matched_object = None
+                        min_distance = float("inf")
+
+                        for mapped_object in semantic_map:
+                            if mapped_object["class"] == class_name and mapped_object["id"] not in used_object_ids:
+                                print("Position",mapped_object["position"])
+                                distance=np.linalg.norm(object_world_position-mapped_object["position"])
+                                if distance <= association_threshold and distance < min_distance:
+                                    min_distance=distance
+                                    matched_object=mapped_object
+                                    print("Distance",distance)
+
+
+
+                        if matched_object is None:
+                            new_object = {
+                            "id": next_unique_id,
+                            "class": class_name,
+                            "position": object_world_position.copy(),
+                            "confidence": confidence,
+                            "observations": 1
+                        }
+
+                            semantic_map.append(new_object)
+                            used_object_ids.add(new_object["id"])
+                            next_unique_id += 1
+                        else:
+                            old_position = matched_object["position"]
+                            observation_count=matched_object["observations"]
+
+                            updated_position= (((observation_count * old_position)+object_world_position)/(observation_count+1))
+                            matched_object["position"]=updated_position
+                            matched_object["observations"]+=1
+
+                            updated_confidence = ((observation_count * matched_object["confidence"] + confidence)/ (observation_count + 1))
+
+                            matched_object["confidence"] = updated_confidence
+                            used_object_ids.add(matched_object["id"])
+
+
+
+
                 
 
                 # Draw bounding box
@@ -409,6 +464,14 @@ while True:
                     3
                 )
 
+
+        print("\n========== SEMANTIC MAP ==========")
+        print("Total mapped objects:", len(semantic_map))
+
+        for mapped_object in semantic_map:
+            print(mapped_object)
+
+        print("==================================")
         # ORB keypoint visualization
         output_image = cv2.drawKeypoints(
             frame,
@@ -449,3 +512,52 @@ while True:
 
 cap.release()
 cv2.destroyAllWindows()
+export_map = []
+
+for mapped_object in semantic_map:
+    export_object = {
+        "id": mapped_object["id"],
+        "class": mapped_object["class"],
+        "position": mapped_object["position"].tolist(),
+        "confidence": mapped_object["confidence"],
+        "observations": mapped_object["observations"]
+    }
+
+    export_map.append(export_object)
+
+with open("semantic_map.json", "w") as file:
+    json.dump(export_map, file, indent=4)
+
+print("Semantic map exported successfully")
+with open("camera_trajectory.json", "w") as file:
+    json.dump(camera_trajectory, file, indent=4)
+
+
+fig=plt.figure()
+ax= fig.add_subplot(111, projection="3d")
+camera_x, camera_y, camera_z = camera_pose[:3, 3]
+for mapped_object in semantic_map:
+    x, y, z = mapped_object["position"]
+    class_name = mapped_object["class"]
+    object_id = mapped_object["id"]
+
+    print(x, y, z, class_name, object_id)
+    ax.scatter(x, y, z, c="blue", s=50, marker="o")
+    ax.text(x, y, z, f"{class_name} (ID: {object_id})",
+        fontsize=10, color="black")
+ax.set_xlabel("X - Right (m)")
+ax.set_ylabel("Y - Down (m)")
+ax.set_zlabel("Z - Forward (m)")
+ax.set_title("Monocular 3D Semantic Map")
+ax.scatter(0, 0, 0, c="green", s=100, marker="^")
+ax.text(0, 0, 0, "Initial Camera", color="green")
+
+# Final camera position
+ax.scatter(camera_x, camera_y, camera_z,
+           c="red", s=100, marker="^")
+
+ax.text(camera_x, camera_y, camera_z,
+        "Final Camera", color="red")
+
+
+plt.show()
