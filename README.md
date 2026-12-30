@@ -265,6 +265,26 @@ cmd /c "python -u semantic_mapping.py 2>&1" | Tee-Object -FilePath terminal_log.
 | Matplotlib | 3.11.2 |
 | PyTorch CUDA build | 12.8 |
 
+## Performance Benchmark
+
+The complete monocular 3D semantic mapping pipeline was benchmarked on an NVIDIA RTX 4060 Laptop GPU with 8 GB VRAM.
+
+| Metric | Measured performance |
+|---|---:|
+| Evaluated frames | 766 |
+| Mean depth estimation latency | 45.57 ms |
+| Mean object detection latency | 10.41 ms |
+| Mean pipeline latency | 75.25 ms |
+| Pipeline throughput | 13.29 FPS |
+| Throughput including camera acquisition | 11.80 FPS |
+
+Metric depth estimation accounted for approximately 60.6% of the total pipeline processing time, making it the primary computational bottleneck.
+
+For detailed methodology, latency distributions and limitations, refer to:
+
+- [Performance Benchmark](docs/performance_benchmark.md)
+- [Raw Benchmark Results](experiments/benchmark_01/benchmark_results.json)
+
 ## Current Limitations
 
 - Camera intrinsics are approximated rather than calibrated.

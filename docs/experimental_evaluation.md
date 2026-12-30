@@ -246,7 +246,38 @@ Potential improvements include dynamic feature masking, keyframe-based recovery 
 
 Evaluate the complete mapping pipeline during combined camera rotation and translation.
 
-The camera was moved manually within the indoor environment.
+### Experimental Procedure
+
+The camera was manually rotated and translated within the indoor environment, including a small forward movement.
+
+The actual physical camera trajectory was not independently measured.
+
+### Visual Odometry Results
+
+| Metric | Result |
+|---|---:|
+| Accepted camera poses | 359 |
+| Recorded PnP failures | 0 |
+| Rejected poses | 0 |
+| Mean PnP inlier ratio | 97.08% |
+| Minimum PnP inlier ratio | 62% |
+| Estimated final displacement | 0.774 m |
+| Maximum estimated displacement | 0.781 m |
+| Estimated cumulative trajectory length | 3.537 m |
+
+### Semantic Mapping Results
+
+| Metric | Result |
+|---|---:|
+| Total semantic landmarks | 19 |
+| Unique semantic classes | 11 |
+| Total landmark observations | 623 |
+
+### Visualization
+
+![Motion Test 01](../experiments/motion_test_01/semantic_map_reconstructed.png)
+
+*Visualization reconstructed from the original exported semantic map and camera trajectory data.*
 
 ### Recorded Behavior
 
@@ -267,6 +298,12 @@ Potential causes include:
 - Bounding box instability.
 - Monocular depth variation.
 - Semantic misclassification.
+
+### Interpretation
+
+The system maintained successful pose estimation throughout the recorded experiment.
+
+However, high PnP inlier ratios indicate geometric consistency rather than absolute localization accuracy.
 
 The physical camera trajectory was not measured, preventing quantitative localization accuracy evaluation.
 
@@ -359,14 +396,27 @@ A landmark confirmation mechanism could reduce the influence of isolated detecti
 
 ## 11. Experimental Data
 
-The second motion experiment includes the following recorded outputs:
+The following recorded outputs are available for offline analysis and reproducibility.
+
+### Motion Test 01
+
+- [Semantic map JSON](../experiments/motion_test_01/semantic_map.json)
+- [Camera trajectory JSON](../experiments/motion_test_01/camera_trajectory.json)
+- [Terminal diagnostics](../experiments/motion_test_01/terminal_log.txt)
+- [Reconstructed semantic map visualization](../experiments/motion_test_01/semantic_map_reconstructed.png)
+
+### Motion Test 02
 
 - [Semantic map JSON](../experiments/motion_test_02/semantic_map.json)
 - [Camera trajectory JSON](../experiments/motion_test_02/camera_trajectory.json)
 - [Terminal diagnostics](../experiments/motion_test_02/terminal_log.txt)
 - [Semantic map visualization](../experiments/motion_test_02/semantic_map.png)
 
-These outputs enable offline inspection of landmark positions, observation counts and estimated camera trajectories.
+These outputs enable offline inspection of landmark positions, observation counts, estimated camera trajectories and tracking diagnostics.
+
+The Motion Test 01 visualization was reconstructed from the original exported numerical data. The Motion Test 02 visualization was captured during the original experiment.
+
+Both datasets contain estimated camera trajectories rather than independently measured ground-truth trajectories.
 
 ## 12. Evaluation Limitations
 

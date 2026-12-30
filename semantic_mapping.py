@@ -54,7 +54,23 @@ next_unique_id=0
 association_threshold=1.0
 
 camera_trajectory = [[0.0, 0.0, 0.0]]
+# Performance benchmarking (milliseconds)
+depth_times = []
+yolo_times = []
+orb_times = []
+pose_times = []
+mapping_times = []
+frame_times = []
+cycle_times = []
+frame_count = 0
+warmup_frames = 20
+
+def sync_gpu():
+    if device == "cuda":
+        torch.cuda.synchronize()
+
 while True:
+    cycle_start = time.perf_counter()
 
     ret, frame = cap.read()
 
@@ -62,6 +78,9 @@ while True:
         break
 
     if ret:
+        frame_count += 1
+        sync_gpu()
+        frame_start = time.perf_counter()
 
         # Reset pose validity for each frame
         pose_valid = False
@@ -80,6 +99,8 @@ while True:
             [0, 0, 1]
         ])
 
+        sync_gpu()
+        depth_start = time.perf_counter()
         # Metric depth estimation
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         pil_image = Image.fromarray(rgb_frame)
@@ -104,6 +125,10 @@ while True:
         array = depth_map.to(device1)
         depth_numpy = array.numpy()
 
+        sync_gpu()
+        depth_ms = (time.perf_counter() - depth_start) * 1000
+
+        orb_start = time.perf_counter()
         # ORB feature extraction
         gray_scale = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -111,6 +136,8 @@ while True:
             gray_scale, None
         )
 
+        orb_ms = (time.perf_counter() - orb_start) * 1000
+        pose_ms = None
         # Feature matching
         if (
             prev_descriptors is not None
@@ -118,6 +145,7 @@ while True:
             and prev_depth is not None
         ):
 
+            pose_start = time.perf_counter()
             matches = matcher.match(
                 prev_descriptors, descriptors
             )
@@ -277,6 +305,7 @@ while True:
 
                 print("Insufficient 3D-2D Correspondences")
 
+            pose_ms = (time.perf_counter() - pose_start) * 1000
             # Feature matching visualization
             matched_image = cv2.drawMatches(
                 prev_frame,
@@ -290,6 +319,8 @@ while True:
 
             cv2.imshow("Feature Matching", matched_image)
 
+        sync_gpu()
+        yolo_start = time.perf_counter()
         # YOLO inference
         yolo_results = yolo_model.predict(
             frame,
@@ -298,6 +329,9 @@ while True:
             verbose=False,iou=0.3
         )
 
+        sync_gpu()
+        yolo_ms = (time.perf_counter() - yolo_start) * 1000
+        mapping_start = time.perf_counter()
         # Create separate image for object visualization
         display_frame = frame.copy()
 
@@ -465,6 +499,9 @@ while True:
                 )
 
 
+        sync_gpu()
+        mapping_ms = (time.perf_counter() - mapping_start) * 1000
+
         print("\n========== SEMANTIC MAP ==========")
         print("Total mapped objects:", len(semantic_map))
 
@@ -510,8 +547,55 @@ while True:
 
         cv2.imshow("Object Detection", display_frame)
 
+        sync_gpu()
+        frame_ms = (time.perf_counter() - frame_start) * 1000
+        cycle_ms = (time.perf_counter() - cycle_start) * 1000
+        if frame_count > warmup_frames:
+            depth_times.append(depth_ms)
+            yolo_times.append(yolo_ms)
+            orb_times.append(orb_ms)
+            if pose_ms is not None:
+                pose_times.append(pose_ms)
+            mapping_times.append(mapping_ms)
+            frame_times.append(frame_ms)
+            cycle_times.append(cycle_ms)
+
 cap.release()
 cv2.destroyAllWindows()
+
+# Summarize measured latencies after camera processing ends.
+def summarize(values):
+    if not values:
+        return None
+    return {
+        "samples": len(values),
+        "mean_ms": float(np.mean(values)),
+        "median_ms": float(np.median(values)),
+        "std_ms": float(np.std(values)),
+        "p95_ms": float(np.percentile(values, 95)),
+    }
+
+benchmark = {
+    "warmup_frames": warmup_frames,
+    "processed_frames": frame_count,
+    "measured_frames": len(frame_times),
+    "stages": {
+        "depth": summarize(depth_times),
+        "yolo": summarize(yolo_times),
+        "orb": summarize(orb_times),
+        "pose_attempt": summarize(pose_times),
+        "object_processing_and_annotation": summarize(mapping_times),
+        "pipeline": summarize(frame_times),
+        "capture_and_pipeline": summarize(cycle_times),
+    },
+    "pipeline_fps": 1000 / float(np.mean(frame_times)) if frame_times else None,
+    "successful_cycle_fps": 1000 / float(np.mean(cycle_times)) if cycle_times else None,
+}
+print("\n========== PERFORMANCE BENCHMARK ==========")
+print(json.dumps(benchmark, indent=4))
+with open("benchmark_results.json", "w", encoding="utf-8") as file:
+    json.dump(benchmark, file, indent=4)
+
 export_map = []
 
 for mapped_object in semantic_map:
@@ -559,5 +643,5 @@ ax.scatter(camera_x, camera_y, camera_z,
 ax.text(camera_x, camera_y, camera_z,
         "Final Camera", color="red")
 
-
+plt.savefig("semantic_map.png", dpi=300, bbox_inches="tight")
 plt.show()
